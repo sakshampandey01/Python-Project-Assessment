@@ -8,7 +8,7 @@ import React, {
   ReactNode,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "@/utils/toast";
+import { showSuccess, showError } from "@/utils/toast"; // Corrected import
 
 interface AuthContextType {
   isAuthenticated: boolean;
@@ -38,16 +38,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (username === "admin") {
       setIsAuthenticated(true);
       navigate("/dashboard");
-      toast.success("Logged in successfully!");
+      showSuccess("Logged in successfully!"); // Using showSuccess
     } else {
-      toast.error("Invalid username. Try 'admin'.");
+      showError("Invalid username. Try 'admin'."); // Using showError
     }
   };
 
   const logout = () => {
     setIsAuthenticated(false);
     navigate("/");
-    toast.success("Logged out successfully!");
+    showSuccess("Logged out successfully!"); // Using showSuccess
   };
 
   return (
