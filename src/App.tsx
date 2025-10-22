@@ -8,7 +8,8 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/Dashboard";
 import Settings from "./pages/Settings";
-import ShipmentDetails from "./pages/ShipmentDetails"; // New import
+import ShipmentDetails from "./pages/ShipmentDetails";
+import Clients from "./pages/Clients"; // New import for Clients page
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,7 +25,8 @@ const App = () => (
             <Route path="/" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/shipments/:id" element={<ShipmentDetails />} /> {/* New route */}
+              <Route path="/shipments/:id" element={<ShipmentDetails />} />
+              <Route path="/clients" element={<Clients />} /> {/* New route for Clients */}
               <Route path="/settings" element={<Settings />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
