@@ -24,8 +24,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ActivityFeed } from "@/components/dashboard/ActivityFeed"; // Import ActivityFeed
-import { mockActivities } from "@/data/activities"; // Import mockActivities
+import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
+import { mockActivities } from "@/data/activities";
+import { ShipmentStatusChart } from "@/components/dashboard/ShipmentStatusChart"; // Import the new chart component
 
 const Dashboard = () => {
   const [shipments, setShipments] = useState<Shipment[]>(mockShipments);
@@ -37,7 +38,7 @@ const Dashboard = () => {
 
   const handleAddShipment = (newShipmentData: Omit<Shipment, "id">) => {
     const newShipment: Shipment = {
-      id: `sh${shipments.length + 1}`,
+      id: `sh${shipments.length + 1}-${Date.now()}`, // More robust ID generation
       ...newShipmentData,
     };
     setShipments((prevShipments) => [...prevShipments, newShipment]);
@@ -83,10 +84,19 @@ const Dashboard = () => {
   const deliveredShipments = shipments.filter(s => s.status === "delivered").length;
   const delayedShipments = shipments.filter(s => s.status === "delayed").length;
 
-  const shipmentStatusCounts = shipments.reduce((acc, shipment) => {
-    acc[shipment.status] = (acc[shipment.status] || 0) + 1;
-    return acc;
-  }, {} as Record<Shipment["status"], number>);
+  const shipmentStatusCounts = useMemo(() => {
+    const counts = shipments.reduce((acc, shipment) => {
+      acc[shipment.status] = (acc[shipment.status] || 0) + 1;
+      return acc;
+    }, {} as Record<Shipment["status"], number>);
+
+    return [
+      { name: "Pending", value: counts.pending || 0 },
+      { name: "In-Transit", value: counts["in-transit"] || 0 },
+      { name: "Delivered", value: counts.delivered || 0 },
+      { name: "Delayed", value: counts.delayed || 0 },
+    ];
+  }, [shipments]);
 
   return (
     <div className="space-y-6">
@@ -143,38 +153,8 @@ const Dashboard = () => {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Shipment Status Overview */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Your Shipment Status Overview</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center text-sm font-medium">
-                <Clock className="h-4 w-4 mr-2 text-yellow-500" /> Pending
-              </span>
-              <span className="font-bold">{shipmentStatusCounts.pending || 0}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center text-sm font-medium">
-                <Truck className="h-4 w-4 mr-2 text-blue-500" /> In-Transit
-              </span>
-              <span className="font-bold">{shipmentStatusCounts["in-transit"] || 0}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center text-sm font-medium">
-                <XCircle className="h-4 w-4 mr-2 text-red-500" /> Delayed
-              </span>
-              <span className="font-bold">{shipmentStatusCounts.delayed || 0}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center text-sm font-medium">
-                <CheckCircle className="h-4 w-4 mr-2 text-green-500" /> Delivered
-              </span>
-              <span className="font-bold">{shipmentStatusCounts.delivered || 0}</span>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Shipment Status Overview Chart */}
+        <ShipmentStatusChart data={shipmentStatusCounts} />
 
         {/* Recent Activity Feed */}
         <ActivityFeed activities={mockActivities} />
