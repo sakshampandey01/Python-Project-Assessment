@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react"; // Added useMemo
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Package, Truck, Clock, PlusCircle, CheckCircle, XCircle, Search } from "lucide-react"; // Added Search icon
+import { Package, Truck, Clock, PlusCircle, CheckCircle, XCircle, Search } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -14,19 +14,28 @@ import {
 } from "@/components/ui/table";
 import { Shipment, mockShipments } from "@/data/shipments";
 import { AddShipmentDialog } from "@/components/dashboard/AddShipmentDialog";
-import { showError, showSuccess } from "@/utils/toast"; // Import showError
-import { Link, useNavigate } from "react-router-dom"; // Import Link and useNavigate
-import { Input } from "@/components/ui/input"; // Import Input
+import { showError, showSuccess } from "@/utils/toast";
+import { Link, useNavigate } from "react-router-dom";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"; // Import Select components
 
 const Dashboard = () => {
   const [shipments, setShipments] = useState<Shipment[]>(mockShipments);
   const [isAddShipmentDialogOpen, setIsAddShipmentDialogOpen] = useState(false);
-  const [trackingInput, setTrackingInput] = useState(""); // State for tracking input
-  const navigate = useNavigate(); // Initialize useNavigate
+  const [trackingInput, setTrackingInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState(""); // New state for general search
+  const [statusFilter, setStatusFilter] = useState<string>("all"); // New state for status filter
+  const navigate = useNavigate();
 
   const handleAddShipment = (newShipmentData: Omit<Shipment, "id">) => {
     const newShipment: Shipment = {
-      id: `sh${shipments.length + 1}`, // Simple ID generation
+      id: `sh${shipments.length + 1}`,
       ...newShipmentData,
     };
     setShipments((prevShipments) => [...prevShipments, newShipment]);
@@ -39,11 +48,34 @@ const Dashboard = () => {
     );
     if (foundShipment) {
       navigate(`/shipments/${foundShipment.id}`);
-      setTrackingInput(""); // Clear input after tracking
+      setTrackingInput("");
     } else {
       showError("Shipment not found. Please check the tracking ID.");
     }
   };
+
+  // Filtered shipments based on search term and status filter
+  const filteredShipments = useMemo(() => {
+    let currentShipments = shipments;
+
+    if (statusFilter !== "all") {
+      currentShipments = currentShipments.filter(
+        (shipment) => shipment.status === statusFilter
+      );
+    }
+
+    if (searchTerm) {
+      const lowerCaseSearchTerm = searchTerm.toLowerCase();
+      currentShipments = currentShipments.filter(
+        (shipment) =>
+          shipment.trackingId.toLowerCase().includes(lowerCaseSearchTerm) ||
+          shipment.origin.toLowerCase().includes(lowerCaseSearchTerm) ||
+          shipment.destination.toLowerCase().includes(lowerCaseSearchTerm) ||
+          shipment.carrier.toLowerCase().includes(lowerCaseSearchTerm)
+      );
+    }
+    return currentShipments;
+  }, [shipments, searchTerm, statusFilter]);
 
   // Dashboard metrics calculations for a client
   const totalShipments = shipments.length;
@@ -172,7 +204,7 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      {/* New Track Shipment Card */}
+      {/* Track Shipment Card */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -205,6 +237,28 @@ const Dashboard = () => {
         </Button>
       </div>
 
+      {/* Search and Filter for Recent Shipments */}
+      <div className="flex flex-col sm:flex-row gap-4 mb-4">
+        <Input
+          placeholder="Search shipments..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="flex-1"
+        />
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filter by Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+            <SelectItem value="pending">Pending</SelectItem>
+            <SelectItem value="in-transit">In-Transit</SelectItem>
+            <SelectItem value="delivered">Delivered</SelectItem>
+            <SelectItem value="delayed">Delayed</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       <div className="rounded-md border mt-4">
         <Table>
           <TableHeader>
@@ -218,34 +272,42 @@ const Dashboard = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {shipments.map((shipment) => (
-              <TableRow key={shipment.id}>
-                <TableCell className="font-medium">
-                  <Link to={`/shipments/${shipment.id}`} className="text-blue-600 hover:underline">
-                    {shipment.trackingId}
-                  </Link>
-                </TableCell>
-                <TableCell>{shipment.origin}</TableCell>
-                <TableCell>{shipment.destination}</TableCell>
-                <TableCell>{shipment.carrier}</TableCell>
-                <TableCell>{shipment.eta}</TableCell>
-                <TableCell>
-                  <span
-                    className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                      shipment.status === "delivered"
-                        ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                        : shipment.status === "in-transit"
-                        ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                        : shipment.status === "delayed"
-                        ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                        : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                    }`}
-                  >
-                    {shipment.status.charAt(0).toUpperCase() + shipment.status.slice(1)}
-                  </span>
+            {filteredShipments.length > 0 ? (
+              filteredShipments.map((shipment) => (
+                <TableRow key={shipment.id}>
+                  <TableCell className="font-medium">
+                    <Link to={`/shipments/${shipment.id}`} className="text-blue-600 hover:underline">
+                      {shipment.trackingId}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{shipment.origin}</TableCell>
+                  <TableCell>{shipment.destination}</TableCell>
+                  <TableCell>{shipment.carrier}</TableCell>
+                  <TableCell>{shipment.eta}</TableCell>
+                  <TableCell>
+                    <span
+                      className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                        shipment.status === "delivered"
+                          ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                          : shipment.status === "in-transit"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                          : shipment.status === "delayed"
+                          ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                          : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+                      }`}
+                    >
+                      {shipment.status.charAt(0).toUpperCase() + shipment.status.slice(1)}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center">
+                  No shipments found matching your criteria.
                 </TableCell>
               </TableRow>
-            ))}
+            )}
           </TableBody>
         </Table>
       </div>
