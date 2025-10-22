@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Package, Truck, Clock, PlusCircle, CheckCircle, XCircle } from "lucide-react";
+import { Package, Truck, Clock, PlusCircle, CheckCircle, XCircle, Search } from "lucide-react"; // Added Search icon
 import {
   Table,
   TableBody,
@@ -14,12 +14,15 @@ import {
 } from "@/components/ui/table";
 import { Shipment, mockShipments } from "@/data/shipments";
 import { AddShipmentDialog } from "@/components/dashboard/AddShipmentDialog";
-import { showSuccess } from "@/utils/toast";
-import { Link } from "react-router-dom"; // Import Link
+import { showError, showSuccess } from "@/utils/toast"; // Import showError
+import { Link, useNavigate } from "react-router-dom"; // Import Link and useNavigate
+import { Input } from "@/components/ui/input"; // Import Input
 
 const Dashboard = () => {
   const [shipments, setShipments] = useState<Shipment[]>(mockShipments);
   const [isAddShipmentDialogOpen, setIsAddShipmentDialogOpen] = useState(false);
+  const [trackingInput, setTrackingInput] = useState(""); // State for tracking input
+  const navigate = useNavigate(); // Initialize useNavigate
 
   const handleAddShipment = (newShipmentData: Omit<Shipment, "id">) => {
     const newShipment: Shipment = {
@@ -28,6 +31,18 @@ const Dashboard = () => {
     };
     setShipments((prevShipments) => [...prevShipments, newShipment]);
     showSuccess("Shipment added successfully!");
+  };
+
+  const handleTrackShipment = () => {
+    const foundShipment = shipments.find(
+      (s) => s.trackingId.toLowerCase() === trackingInput.toLowerCase()
+    );
+    if (foundShipment) {
+      navigate(`/shipments/${foundShipment.id}`);
+      setTrackingInput(""); // Clear input after tracking
+    } else {
+      showError("Shipment not found. Please check the tracking ID.");
+    }
   };
 
   // Dashboard metrics calculations for a client
@@ -156,6 +171,31 @@ const Dashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* New Track Shipment Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Search className="h-5 w-5" /> Track Your Shipment
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col sm:flex-row gap-4">
+          <Input
+            placeholder="Enter Tracking ID"
+            value={trackingInput}
+            onChange={(e) => setTrackingInput(e.target.value)}
+            onKeyPress={(e) => {
+              if (e.key === "Enter") {
+                handleTrackShipment();
+              }
+            }}
+            className="flex-1"
+          />
+          <Button onClick={handleTrackShipment}>
+            <Search className="mr-2 h-4 w-4" /> Track Shipment
+          </Button>
+        </CardContent>
+      </Card>
 
 
       <div className="flex items-center justify-between mt-8">
