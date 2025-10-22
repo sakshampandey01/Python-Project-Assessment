@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Client } from "@/data/clients";
-import { toast } from "@/utils/toast";
+import { showError, showSuccess } from "@/utils/toast"; // Corrected import
 
 interface EditClientDialogProps {
   isOpen: boolean;
@@ -50,7 +50,7 @@ export const EditClientDialog = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || !client) {
-      toast.error("Please fill in all required fields.");
+      showError("Please fill in all required fields.");
       return;
     }
     onSaveClient({ ...client, name, email, status });

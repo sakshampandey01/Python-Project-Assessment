@@ -15,7 +15,7 @@ import { Client, mockClients } from "@/data/clients";
 import { AddClientDialog } from "@/components/client/AddClientDialog";
 import { EditClientDialog } from "@/components/client/EditClientDialog";
 import { DeleteClientDialog } from "@/components/client/DeleteClientDialog";
-import { toast } from "@/utils/toast";
+import { showSuccess } from "@/utils/toast"; // Corrected import
 
 const Clients = () => {
   const [clients, setClients] = useState<Client[]>(mockClients);
@@ -31,7 +31,7 @@ const Clients = () => {
       ...newClientData,
     };
     setClients((prevClients) => [...prevClients, newClient]);
-    toast.success("Client added successfully!");
+    showSuccess("Client added successfully!");
   };
 
   const handleEditClick = (client: Client) => {
@@ -45,7 +45,7 @@ const Clients = () => {
         client.id === updatedClient.id ? updatedClient : client
       )
     );
-    toast.success("Client updated successfully!");
+    showSuccess("Client updated successfully!");
   };
 
   const handleDeleteClick = (client: Client) => {
@@ -58,7 +58,7 @@ const Clients = () => {
       setClients((prevClients) =>
         prevClients.filter((client) => client.id !== selectedClient.id)
       );
-      toast.success(`Client "${selectedClient.name}" deleted successfully!`);
+      showSuccess(`Client "${selectedClient.name}" deleted successfully!`);
       setSelectedClient(null);
       setIsDeleteClientDialogOpen(false);
     }
