@@ -4,7 +4,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, LayoutDashboard, Users, Settings } from "lucide-react";
+import { Menu, LayoutDashboard, Settings, Package } from "lucide-react"; // Removed Users icon
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface NavLinkProps {
@@ -32,7 +32,7 @@ export const Sidebar = () => {
   const navLinks = (
     <>
       <NavLink to="/dashboard" icon={<LayoutDashboard className="h-4 w-4" />} label="Dashboard" />
-      <NavLink to="/clients" icon={<Users className="h-4 w-4" />} label="Clients" />
+      {/* Removed Clients link */}
       <NavLink to="/settings" icon={<Settings className="h-4 w-4" />} label="Settings" />
     </>
   );

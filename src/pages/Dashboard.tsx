@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, Truck, Clock, PlusCircle, DollarSign, Package } from "lucide-react";
+import { Package, Truck, Clock, PlusCircle, CheckCircle, XCircle } from "lucide-react"; // Updated icons
 import {
   Table,
   TableBody,
@@ -29,11 +29,11 @@ const Dashboard = () => {
     showSuccess("Shipment added successfully!");
   };
 
-  // Dashboard metrics calculations
-  const totalClients = 1234; // Mock value
-  const activeShipments = shipments.filter(s => s.status === "in-transit" || s.status === "pending").length;
-  const deliveriesToday = shipments.filter(s => s.eta === new Date().toISOString().split('T')[0] && s.status === "delivered").length;
-  const totalRevenue = "$250,000"; // Mock value
+  // Dashboard metrics calculations for a client
+  const totalShipments = shipments.length;
+  const inTransitShipments = shipments.filter(s => s.status === "in-transit").length;
+  const deliveredShipments = shipments.filter(s => s.status === "delivered").length;
+  const delayedShipments = shipments.filter(s => s.status === "delayed").length;
 
   const shipmentStatusCounts = shipments.reduce((acc, shipment) => {
     acc[shipment.status] = (acc[shipment.status] || 0) + 1;
@@ -41,61 +41,61 @@ const Dashboard = () => {
   }, {} as Record<Shipment["status"], number>);
 
   const recentActivities = [
-    { id: 1, description: "Shipment TRK123456789 delivered to Los Angeles.", time: "2 hours ago" },
-    { id: 2, description: "New client 'Global Logistics Inc.' added.", time: "5 hours ago" },
-    { id: 3, description: "Shipment TRK987654321 status updated to 'In-Transit'.", time: "Yesterday" },
-    { id: 4, description: "Maintenance scheduled for Truck #45.", time: "2 days ago" },
+    { id: 1, description: "Your shipment TRK123456789 delivered to Los Angeles.", time: "2 hours ago" },
+    { id: 2, description: "Your shipment TRK987654321 status updated to 'In-Transit'.", time: "5 hours ago" },
+    { id: 3, description: "New shipment TRK556677889 created.", time: "Yesterday" },
+    { id: 4, description: "Your shipment TRK112233445 was delayed.", time: "2 days ago" },
   ];
 
   return (
     <div className="space-y-6">
-      <h2 className="text-3xl font-bold">Dashboard</h2>
+      <h2 className="text-3xl font-bold">My Dashboard</h2>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Clients</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">My Total Shipments</CardTitle>
+            <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalClients}</div>
+            <div className="text-2xl font-bold">{totalShipments}</div>
             <p className="text-xs text-muted-foreground">
-              +20.1% from last month
+              All your shipments
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Shipments</CardTitle>
+            <CardTitle className="text-sm font-medium">My In-Transit Shipments</CardTitle>
             <Truck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{activeShipments}</div>
+            <div className="text-2xl font-bold">{inTransitShipments}</div>
             <p className="text-xs text-muted-foreground">
-              Currently in transit or pending
+              Currently on the way
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Deliveries Today</CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">My Delivered Shipments</CardTitle>
+            <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{deliveriesToday}</div>
+            <div className="text-2xl font-bold">{deliveredShipments}</div>
             <p className="text-xs text-muted-foreground">
-              Shipments scheduled for today
+              Successfully completed
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">My Delayed Shipments</CardTitle>
+            <XCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalRevenue}</div>
+            <div className="text-2xl font-bold">{delayedShipments}</div>
             <p className="text-xs text-muted-foreground">
-              Year-to-date earnings
+              Experiencing delays
             </p>
           </CardContent>
         </Card>
@@ -105,12 +105,12 @@ const Dashboard = () => {
         {/* Shipment Status Overview */}
         <Card>
           <CardHeader>
-            <CardTitle>Shipment Status Overview</CardTitle>
+            <CardTitle>Your Shipment Status Overview</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="flex items-center justify-between">
               <span className="flex items-center text-sm font-medium">
-                <Package className="h-4 w-4 mr-2 text-yellow-500" /> Pending
+                <Clock className="h-4 w-4 mr-2 text-yellow-500" /> Pending
               </span>
               <span className="font-bold">{shipmentStatusCounts.pending || 0}</span>
             </div>
@@ -122,13 +122,13 @@ const Dashboard = () => {
             </div>
             <div className="flex items-center justify-between">
               <span className="flex items-center text-sm font-medium">
-                <Clock className="h-4 w-4 mr-2 text-red-500" /> Delayed
+                <XCircle className="h-4 w-4 mr-2 text-red-500" /> Delayed
               </span>
               <span className="font-bold">{shipmentStatusCounts.delayed || 0}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="flex items-center text-sm font-medium">
-                <Package className="h-4 w-4 mr-2 text-green-500" /> Delivered
+                <CheckCircle className="h-4 w-4 mr-2 text-green-500" /> Delivered
               </span>
               <span className="font-bold">{shipmentStatusCounts.delivered || 0}</span>
             </div>
@@ -138,7 +138,7 @@ const Dashboard = () => {
         {/* Recent Activity Feed */}
         <Card>
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
+            <CardTitle>Your Recent Activity</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="space-y-3">
@@ -158,7 +158,7 @@ const Dashboard = () => {
 
 
       <div className="flex items-center justify-between mt-8">
-        <h3 className="text-2xl font-bold">Recent Shipments</h3>
+        <h3 className="text-2xl font-bold">Your Recent Shipments</h3>
         <Button onClick={() => setIsAddShipmentDialogOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" /> Add New Shipment
         </Button>
