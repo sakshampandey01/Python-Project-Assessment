@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react"; // Added useMemo
+import React, { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Package, Truck, Clock, PlusCircle, CheckCircle, XCircle, Search } from "lucide-react";
@@ -23,14 +23,16 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"; // Import Select components
+} from "@/components/ui/select";
+import { ActivityFeed } from "@/components/dashboard/ActivityFeed"; // Import ActivityFeed
+import { mockActivities } from "@/data/activities"; // Import mockActivities
 
 const Dashboard = () => {
   const [shipments, setShipments] = useState<Shipment[]>(mockShipments);
   const [isAddShipmentDialogOpen, setIsAddShipmentDialogOpen] = useState(false);
   const [trackingInput, setTrackingInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState(""); // New state for general search
-  const [statusFilter, setStatusFilter] = useState<string>("all"); // New state for status filter
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const navigate = useNavigate();
 
   const handleAddShipment = (newShipmentData: Omit<Shipment, "id">) => {
@@ -54,7 +56,6 @@ const Dashboard = () => {
     }
   };
 
-  // Filtered shipments based on search term and status filter
   const filteredShipments = useMemo(() => {
     let currentShipments = shipments;
 
@@ -77,7 +78,6 @@ const Dashboard = () => {
     return currentShipments;
   }, [shipments, searchTerm, statusFilter]);
 
-  // Dashboard metrics calculations for a client
   const totalShipments = shipments.length;
   const inTransitShipments = shipments.filter(s => s.status === "in-transit").length;
   const deliveredShipments = shipments.filter(s => s.status === "delivered").length;
@@ -87,13 +87,6 @@ const Dashboard = () => {
     acc[shipment.status] = (acc[shipment.status] || 0) + 1;
     return acc;
   }, {} as Record<Shipment["status"], number>);
-
-  const recentActivities = [
-    { id: 1, description: "Your shipment TRK123456789 delivered to Los Angeles.", time: "2 hours ago" },
-    { id: 2, description: "Your shipment TRK987654321 status updated to 'In-Transit'.", time: "5 hours ago" },
-    { id: 3, description: "New shipment TRK556677889 created.", time: "Yesterday" },
-    { id: 4, description: "Your shipment TRK112233445 was delayed.", time: "2 days ago" },
-  ];
 
   return (
     <div className="space-y-6">
@@ -184,24 +177,7 @@ const Dashboard = () => {
         </Card>
 
         {/* Recent Activity Feed */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Your Recent Activity</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-              {recentActivities.map((activity) => (
-                <li key={activity.id} className="flex items-start space-x-3">
-                  <div className="h-2 w-2 rounded-full bg-primary mt-1.5" />
-                  <div>
-                    <p className="text-sm">{activity.description}</p>
-                    <p className="text-xs text-muted-foreground">{activity.time}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        <ActivityFeed activities={mockActivities} />
       </div>
 
       {/* Track Shipment Card */}
