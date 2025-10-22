@@ -17,10 +17,26 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
     <div className="flex flex-col h-screen">
       <Header />
       <div className="flex flex-1 overflow-hidden">
-        {!isMobile && <Sidebar />}
-        <main className="flex-1 overflow-auto p-6 bg-muted/40">
-          {children}
-        </main>
+        {isMobile ? (
+          <>
+            <Sidebar /> {/* Sidebar for mobile (as a sheet, handled internally) */}
+            <main className="flex-1 overflow-auto p-6 bg-muted/40">
+              {children}
+            </main>
+          </>
+        ) : (
+          <ResizablePanelGroup direction="horizontal">
+            <ResizablePanel defaultSize={15} minSize={10} maxSize={25} collapsible>
+              <Sidebar />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={85}>
+              <main className="flex-1 overflow-auto p-6 bg-muted/40">
+                {children}
+              </main>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        )}
       </div>
     </div>
   );
