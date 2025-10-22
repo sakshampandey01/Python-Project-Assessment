@@ -10,14 +10,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Edit, Trash2 } from "lucide-react";
 import { Client, mockClients } from "@/data/clients";
 import { AddClientDialog } from "@/components/client/AddClientDialog";
+import { EditClientDialog } from "@/components/client/EditClientDialog";
+import { DeleteClientDialog } from "@/components/client/DeleteClientDialog";
 import { toast } from "@/utils/toast";
 
 const Clients = () => {
   const [clients, setClients] = useState<Client[]>(mockClients);
   const [isAddClientDialogOpen, setIsAddClientDialogOpen] = useState(false);
+  const [isEditClientDialogOpen, setIsEditClientDialogOpen] = useState(false);
+  const [isDeleteClientDialogOpen, setIsDeleteClientDialogOpen] = useState(false);
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
 
   const handleAddClient = (newClientData: Omit<Client, "id" | "lastActivity">) => {
     const newClient: Client = {
@@ -27,6 +32,36 @@ const Clients = () => {
     };
     setClients((prevClients) => [...prevClients, newClient]);
     toast.success("Client added successfully!");
+  };
+
+  const handleEditClick = (client: Client) => {
+    setSelectedClient(client);
+    setIsEditClientDialogOpen(true);
+  };
+
+  const handleSaveClient = (updatedClient: Client) => {
+    setClients((prevClients) =>
+      prevClients.map((client) =>
+        client.id === updatedClient.id ? updatedClient : client
+      )
+    );
+    toast.success("Client updated successfully!");
+  };
+
+  const handleDeleteClick = (client: Client) => {
+    setSelectedClient(client);
+    setIsDeleteClientDialogOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (selectedClient) {
+      setClients((prevClients) =>
+        prevClients.filter((client) => client.id !== selectedClient.id)
+      );
+      toast.success(`Client "${selectedClient.name}" deleted successfully!`);
+      setSelectedClient(null);
+      setIsDeleteClientDialogOpen(false);
+    }
   };
 
   return (
@@ -69,8 +104,17 @@ const Clients = () => {
                 </TableCell>
                 <TableCell>{client.lastActivity}</TableCell>
                 <TableCell className="text-right">
-                  <Button variant="ghost" size="sm">Edit</Button>
-                  <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700">Delete</Button>
+                  <Button variant="ghost" size="sm" onClick={() => handleEditClick(client)}>
+                    <Edit className="h-4 w-4 mr-1" /> Edit
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-red-500 hover:text-red-700"
+                    onClick={() => handleDeleteClick(client)}
+                  >
+                    <Trash2 className="h-4 w-4 mr-1" /> Delete
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
@@ -83,6 +127,24 @@ const Clients = () => {
         onClose={() => setIsAddClientDialogOpen(false)}
         onAddClient={handleAddClient}
       />
+
+      {selectedClient && (
+        <EditClientDialog
+          isOpen={isEditClientDialogOpen}
+          onClose={() => setIsEditClientDialogOpen(false)}
+          client={selectedClient}
+          onSaveClient={handleSaveClient}
+        />
+      )}
+
+      {selectedClient && (
+        <DeleteClientDialog
+          isOpen={isDeleteClientDialogOpen}
+          onClose={() => setIsDeleteClientDialogOpen(false)}
+          onConfirm={handleConfirmDelete}
+          clientName={selectedClient.name}
+        />
+      )}
     </div>
   );
 };
