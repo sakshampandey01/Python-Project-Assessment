@@ -7,8 +7,8 @@ import { AuthProvider } from "@/context/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/Dashboard";
-// import Clients from "./pages/Clients"; // Removed Clients import
 import Settings from "./pages/Settings";
+import ShipmentDetails from "./pages/ShipmentDetails"; // New import
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,7 +24,7 @@ const App = () => (
             <Route path="/" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
-              {/* <Route path="/clients" element={<Clients />} /> Removed Clients route */}
+              <Route path="/shipments/:id" element={<ShipmentDetails />} /> {/* New route */}
               <Route path="/settings" element={<Settings />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

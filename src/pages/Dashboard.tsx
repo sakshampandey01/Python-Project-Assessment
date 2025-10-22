@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Package, Truck, Clock, PlusCircle, CheckCircle, XCircle } from "lucide-react"; // Updated icons
+import { Package, Truck, Clock, PlusCircle, CheckCircle, XCircle } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -15,6 +15,7 @@ import {
 import { Shipment, mockShipments } from "@/data/shipments";
 import { AddShipmentDialog } from "@/components/dashboard/AddShipmentDialog";
 import { showSuccess } from "@/utils/toast";
+import { Link } from "react-router-dom"; // Import Link
 
 const Dashboard = () => {
   const [shipments, setShipments] = useState<Shipment[]>(mockShipments);
@@ -179,7 +180,11 @@ const Dashboard = () => {
           <TableBody>
             {shipments.map((shipment) => (
               <TableRow key={shipment.id}>
-                <TableCell className="font-medium">{shipment.trackingId}</TableCell>
+                <TableCell className="font-medium">
+                  <Link to={`/shipments/${shipment.id}`} className="text-blue-600 hover:underline">
+                    {shipment.trackingId}
+                  </Link>
+                </TableCell>
                 <TableCell>{shipment.origin}</TableCell>
                 <TableCell>{shipment.destination}</TableCell>
                 <TableCell>{shipment.carrier}</TableCell>
