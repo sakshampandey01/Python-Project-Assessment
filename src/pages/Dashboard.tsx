@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react"; // Added useMemo
+import React, { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Package, Truck, Clock, PlusCircle, CheckCircle, XCircle, Search } from "lucide-react";
@@ -23,14 +23,15 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"; // Import Select components
+} from "@/components/ui/select";
+import { ShipmentStatusChart } from "@/components/dashboard/ShipmentStatusChart"; // Import the new chart component
 
 const Dashboard = () => {
   const [shipments, setShipments] = useState<Shipment[]>(mockShipments);
   const [isAddShipmentDialogOpen, setIsAddShipmentDialogOpen] = useState(false);
   const [trackingInput, setTrackingInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState(""); // New state for general search
-  const [statusFilter, setStatusFilter] = useState<string>("all"); // New state for status filter
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const navigate = useNavigate();
 
   const handleAddShipment = (newShipmentData: Omit<Shipment, "id">) => {
@@ -54,7 +55,6 @@ const Dashboard = () => {
     }
   };
 
-  // Filtered shipments based on search term and status filter
   const filteredShipments = useMemo(() => {
     let currentShipments = shipments;
 
@@ -77,7 +77,7 @@ const Dashboard = () => {
     return currentShipments;
   }, [shipments, searchTerm, statusFilter]);
 
-  // Dashboard metrics calculations for a client
+  // Dashboard metrics calculations
   const totalShipments = shipments.length;
   const inTransitShipments = shipments.filter(s => s.status === "in-transit").length;
   const deliveredShipments = shipments.filter(s => s.status === "delivered").length;
@@ -87,6 +87,14 @@ const Dashboard = () => {
     acc[shipment.status] = (acc[shipment.status] || 0) + 1;
     return acc;
   }, {} as Record<Shipment["status"], number>);
+
+  // Data for the PieChart
+  const chartData = useMemo(() => [
+    { name: "Pending", value: shipmentStatusCounts.pending || 0, color: "#FFBB28" },
+    { name: "In-Transit", value: shipmentStatusCounts["in-transit"] || 0, color: "#0088FE" },
+    { name: "Delivered", value: shipmentStatusCounts.delivered || 0, color: "#00C49F" },
+    { name: "Delayed", value: shipmentStatusCounts.delayed || 0, color: "#FF8042" },
+  ], [shipmentStatusCounts]);
 
   const recentActivities = [
     { id: 1, description: "Your shipment TRK123456789 delivered to Los Angeles.", time: "2 hours ago" },
@@ -150,38 +158,8 @@ const Dashboard = () => {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Shipment Status Overview */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Your Shipment Status Overview</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center text-sm font-medium">
-                <Clock className="h-4 w-4 mr-2 text-yellow-500" /> Pending
-              </span>
-              <span className="font-bold">{shipmentStatusCounts.pending || 0}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center text-sm font-medium">
-                <Truck className="h-4 w-4 mr-2 text-blue-500" /> In-Transit
-              </span>
-              <span className="font-bold">{shipmentStatusCounts["in-transit"] || 0}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center text-sm font-medium">
-                <XCircle className="h-4 w-4 mr-2 text-red-500" /> Delayed
-              </span>
-              <span className="font-bold">{shipmentStatusCounts.delayed || 0}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center text-sm font-medium">
-                <CheckCircle className="h-4 w-4 mr-2 text-green-500" /> Delivered
-              </span>
-              <span className="font-bold">{shipmentStatusCounts.delivered || 0}</span>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Shipment Status Overview - now using the chart */}
+        <ShipmentStatusChart data={chartData} />
 
         {/* Recent Activity Feed */}
         <Card>
