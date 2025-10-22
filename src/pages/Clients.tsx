@@ -10,42 +10,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PlusCircle, Edit, Trash2, Users } from "lucide-react"; // Added Users icon
-import { Client, mockClients } from "@/data/clients";
+import { PlusCircle, Edit, Trash2, Users } from "lucide-react";
+import { Client } from "@/data/clients";
 import { AddClientDialog } from "@/components/client/AddClientDialog";
 import { EditClientDialog } from "@/components/client/EditClientDialog";
 import { DeleteClientDialog } from "@/components/client/DeleteClientDialog";
-import { showSuccess } from "@/utils/toast";
+import { useClients } from "@/hooks/use-clients"; // Import the new hook
 
 const Clients = () => {
-  const [clients, setClients] = useState<Client[]>(mockClients);
+  const { clients, addClient, updateClient, deleteClient } = useClients(); // Use the custom hook
   const [isAddClientDialogOpen, setIsAddClientDialogOpen] = useState(false);
   const [isEditClientDialogOpen, setIsEditClientDialogOpen] = useState(false);
   const [isDeleteClientDialogOpen, setIsDeleteClientDialogOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
 
-  const handleAddClient = (newClientData: Omit<Client, "id" | "lastActivity">) => {
-    const newClient: Client = {
-      id: `cl${clients.length + 1}`, // Simple ID generation
-      lastActivity: new Date().toISOString().split('T')[0],
-      ...newClientData,
-    };
-    setClients((prevClients) => [...prevClients, newClient]);
-    showSuccess("Client added successfully!");
-  };
-
   const handleEditClick = (client: Client) => {
     setSelectedClient(client);
     setIsEditClientDialogOpen(true);
-  };
-
-  const handleSaveClient = (updatedClient: Client) => {
-    setClients((prevClients) =>
-      prevClients.map((client) =>
-        client.id === updatedClient.id ? updatedClient : client
-      )
-    );
-    showSuccess("Client updated successfully!");
   };
 
   const handleDeleteClick = (client: Client) => {
@@ -55,10 +36,7 @@ const Clients = () => {
 
   const handleConfirmDelete = () => {
     if (selectedClient) {
-      setClients((prevClients) =>
-        prevClients.filter((client) => client.id !== selectedClient.id)
-      );
-      showSuccess(`Client "${selectedClient.name}" deleted successfully!`);
+      deleteClient(selectedClient.id, selectedClient.name); // Use deleteClient from hook
       setSelectedClient(null);
       setIsDeleteClientDialogOpen(false);
     }
@@ -128,7 +106,7 @@ const Clients = () => {
       <AddClientDialog
         isOpen={isAddClientDialogOpen}
         onClose={() => setIsAddClientDialogOpen(false)}
-        onAddClient={handleAddClient}
+        onAddClient={addClient} // Pass addClient from hook
       />
 
       {selectedClient && (
@@ -136,7 +114,7 @@ const Clients = () => {
           isOpen={isEditClientDialogOpen}
           onClose={() => setIsEditClientDialogOpen(false)}
           client={selectedClient}
-          onSaveClient={handleSaveClient}
+          onSaveClient={updateClient} // Pass updateClient from hook
         />
       )}
 
