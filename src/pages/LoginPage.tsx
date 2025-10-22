@@ -5,16 +5,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/context/AuthContext";
+import { Link } from "react-router-dom";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
-  const [password, setPassword] = useState(""); // Not used for mock auth, but good for UI
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const { login } = useAuth();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    login(username);
+    login(username, password);
   };
 
   return (
@@ -47,12 +50,25 @@ const LoginPage = () => {
                 required
               />
             </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="remember-me"
+                  checked={rememberMe}
+                  onCheckedChange={(checked) => setRememberMe(!!checked)}
+                />
+                <Label htmlFor="remember-me">Remember me</Label>
+              </div>
+              <Link to="#" className="text-sm text-blue-600 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
             <Button type="submit" className="w-full">
               Login
             </Button>
           </form>
           <p className="text-sm text-center text-muted-foreground mt-4">
-            Hint: Use username "admin" to log in.
+            Hint: Use username "admin" and password "password" to log in.
           </p>
         </CardContent>
       </Card>

@@ -8,11 +8,11 @@ import React, {
   ReactNode,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import { showSuccess, showError } from "@/utils/toast"; // Corrected import
+import { showSuccess, showError } from "@/utils/toast";
 
 interface AuthContextType {
   isAuthenticated: boolean;
-  login: (username: string) => void;
+  login: (username: string, password: string) => void;
   logout: () => void;
 }
 
@@ -33,21 +33,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [isAuthenticated]);
 
-  const login = (username: string) => {
-    // In a real app, you'd validate credentials against a backend
-    if (username === "admin") {
+  const login = (username: string, password: string) => {
+    // Mock authentication: In a real app, you'd validate credentials against a backend
+    if (username === "admin" && password === "password") {
       setIsAuthenticated(true);
       navigate("/dashboard");
-      showSuccess("Logged in successfully!"); // Using showSuccess
+      showSuccess("Logged in successfully!");
     } else {
-      showError("Invalid username. Try 'admin'."); // Using showError
+      showError("Invalid username or password.");
     }
   };
 
   const logout = () => {
     setIsAuthenticated(false);
     navigate("/");
-    showSuccess("Logged out successfully!"); // Using showSuccess
+    showSuccess("Logged out successfully!");
   };
 
   return (
