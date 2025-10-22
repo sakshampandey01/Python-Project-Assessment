@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/context/AuthContext";
 import { Link } from "react-router-dom";
+import { Truck } from "lucide-react"; // Import Truck icon
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
@@ -24,6 +25,9 @@ const LoginPage = () => {
     <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
       <Card className="w-full max-w-md">
         <CardHeader>
+          <div className="flex justify-center mb-4">
+            <Truck className="h-12 w-12 text-primary" />
+          </div>
           <CardTitle className="text-2xl text-center">Login to Transportation Portal</CardTitle>
         </CardHeader>
         <CardContent>

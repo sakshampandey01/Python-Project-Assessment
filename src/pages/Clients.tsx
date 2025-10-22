@@ -10,12 +10,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PlusCircle, Edit, Trash2 } from "lucide-react";
+import { PlusCircle, Edit, Trash2, Users } from "lucide-react"; // Added Users icon
 import { Client, mockClients } from "@/data/clients";
 import { AddClientDialog } from "@/components/client/AddClientDialog";
 import { EditClientDialog } from "@/components/client/EditClientDialog";
 import { DeleteClientDialog } from "@/components/client/DeleteClientDialog";
-import { showSuccess } from "@/utils/toast"; // Corrected import
+import { showSuccess } from "@/utils/toast";
 
 const Clients = () => {
   const [clients, setClients] = useState<Client[]>(mockClients);
@@ -67,7 +67,10 @@ const Clients = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold">Client Management</h2>
+        <h2 className="text-3xl font-bold flex items-center gap-2">
+          <Users className="h-7 w-7 text-primary" />
+          Client Management
+        </h2>
         <Button onClick={() => setIsAddClientDialogOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" /> Add Client
         </Button>
