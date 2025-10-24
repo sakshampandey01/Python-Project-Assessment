@@ -26,14 +26,15 @@ import {
 } from "@/components/ui/select";
 import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
 import { mockActivities } from "@/data/activities";
-import { ShipmentStatusChart } from "@/components/dashboard/ShipmentStatusChart"; // Import the new chart component
+import { ShipmentStatusChart } from "@/components/dashboard/ShipmentStatusChart";
+
+const RECENT_SHIPMENTS_LIMIT = 5; // Define the limit for recent shipments
 
 const Dashboard = () => {
   const [shipments, setShipments] = useState<Shipment[]>(mockShipments);
   const [isAddShipmentDialogOpen, setIsAddShipmentDialogOpen] = useState(false);
   const [trackingInput, setTrackingInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  // Removed searchTerm and statusFilter from dashboard state as they are for the dedicated Shipments page
   const navigate = useNavigate();
 
   const handleAddShipment = (newShipmentData: Omit<Shipment, "id">) => {
@@ -57,27 +58,12 @@ const Dashboard = () => {
     }
   };
 
-  const filteredShipments = useMemo(() => {
-    let currentShipments = shipments;
-
-    if (statusFilter !== "all") {
-      currentShipments = currentShipments.filter(
-        (shipment) => shipment.status === statusFilter
-      );
-    }
-
-    if (searchTerm) {
-      const lowerCaseSearchTerm = searchTerm.toLowerCase();
-      currentShipments = currentShipments.filter(
-        (shipment) =>
-          shipment.trackingId.toLowerCase().includes(lowerCaseSearchTerm) ||
-          shipment.origin.toLowerCase().includes(lowerCaseSearchTerm) ||
-          shipment.destination.toLowerCase().includes(lowerCaseSearchTerm) ||
-          shipment.carrier.toLowerCase().includes(lowerCaseSearchTerm)
-      );
-    }
-    return currentShipments;
-  }, [shipments, searchTerm, statusFilter]);
+  // Sort shipments by ETA to get the most recent ones for the dashboard's table
+  const recentDashboardShipments = useMemo(() => {
+    return [...shipments]
+      .sort((a, b) => new Date(b.eta).getTime() - new Date(a.eta).getTime()) // Sort descending by ETA
+      .slice(0, RECENT_SHIPMENTS_LIMIT); // Take only the recent ones
+  }, [shipments]);
 
   const totalShipments = shipments.length;
   const inTransitShipments = shipments.filter(s => s.status === "in-transit").length;
@@ -192,31 +178,15 @@ const Dashboard = () => {
       </Card>
 
       {/* Your Recent Shipments Section */}
-      <div className="flex items-center justify-between mt-8"> {/* Removed id="recent-shipments" */}
+      <div className="flex items-center justify-between mt-8">
         <h3 className="text-2xl font-bold">Your Recent Shipments</h3>
+        <Button variant="outline" onClick={() => navigate("/shipments")}>
+          View All
+        </Button>
       </div>
 
-      {/* Search and Filter for Recent Shipments */}
-      <div className="flex flex-col sm:flex-row gap-4 mb-4">
-        <Input
-          placeholder="Search shipments..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="flex-1"
-        />
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filter by Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="in-transit">In-Transit</SelectItem>
-            <SelectItem value="delivered">Delivered</SelectItem>
-            <SelectItem value="delayed">Delayed</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      {/* Removed Search and Filter for Recent Shipments from Dashboard */}
+      {/* The dedicated Shipments page will handle comprehensive search and filter */}
 
       <div className="rounded-md border mt-4">
         <Table>
@@ -231,8 +201,8 @@ const Dashboard = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredShipments.length > 0 ? (
-              filteredShipments.map((shipment) => (
+            {recentDashboardShipments.length > 0 ? (
+              recentDashboardShipments.map((shipment) => (
                 <TableRow key={shipment.id}>
                   <TableCell className="font-medium">
                     <Link to={`/shipments/${shipment.id}`} className="text-blue-600 hover:underline">
@@ -263,7 +233,7 @@ const Dashboard = () => {
             ) : (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center">
-                  No shipments found matching your criteria.
+                  No recent shipments found.
                 </TableCell>
               </TableRow>
             )}

@@ -19,13 +19,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Package, Search } from "lucide-react";
+import { PlusCircle, Package } from "lucide-react";
 import { Shipment, mockShipments } from "@/data/shipments";
 import { AddShipmentDialog } from "@/components/dashboard/AddShipmentDialog";
 import { showError, showSuccess } from "@/utils/toast";
 
+const RECENT_SHIPMENTS_LIMIT = 5; // Define the limit for recent shipments
+
 const Shipments = () => {
-  const [shipments, setShipments] = useState<Shipment[]>(mockShipments);
+  const [allShipments, setAllShipments] = useState<Shipment[]>(mockShipments);
   const [isAddShipmentDialogOpen, setIsAddShipmentDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -33,15 +35,22 @@ const Shipments = () => {
 
   const handleAddShipment = (newShipmentData: Omit<Shipment, "id">) => {
     const newShipment: Shipment = {
-      id: `sh${shipments.length + 1}-${Date.now()}`,
+      id: `sh${allShipments.length + 1}-${Date.now()}`,
       ...newShipmentData,
     };
-    setShipments((prevShipments) => [...prevShipments, newShipment]);
+    setAllShipments((prevShipments) => [...prevShipments, newShipment]);
     showSuccess("Shipment added successfully!");
   };
 
+  // Sort shipments by ETA to get the most recent ones
+  const sortedAndLimitedShipments = useMemo(() => {
+    return [...allShipments]
+      .sort((a, b) => new Date(b.eta).getTime() - new Date(a.eta).getTime()) // Sort descending by ETA
+      .slice(0, RECENT_SHIPMENTS_LIMIT); // Take only the recent ones
+  }, [allShipments]);
+
   const filteredShipments = useMemo(() => {
-    let currentShipments = shipments;
+    let currentShipments = sortedAndLimitedShipments; // Filter on the limited set
 
     if (statusFilter !== "all") {
       currentShipments = currentShipments.filter(
@@ -60,14 +69,14 @@ const Shipments = () => {
       );
     }
     return currentShipments;
-  }, [shipments, searchTerm, statusFilter]);
+  }, [sortedAndLimitedShipments, searchTerm, statusFilter]);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-3xl font-bold flex items-center gap-2">
           <Package className="h-7 w-7 text-primary" />
-          All Shipments
+          Recent Shipments
         </h2>
         <Button onClick={() => setIsAddShipmentDialogOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" /> Add New Shipment
@@ -76,7 +85,7 @@ const Shipments = () => {
 
       <div className="flex flex-col sm:flex-row gap-4 mb-4">
         <Input
-          placeholder="Search shipments..."
+          placeholder="Search recent shipments..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="flex-1"
@@ -140,7 +149,7 @@ const Shipments = () => {
             ) : (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center">
-                  No shipments found matching your criteria.
+                  No recent shipments found matching your criteria.
                 </TableCell>
               </TableRow>
             )}
