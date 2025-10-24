@@ -4,6 +4,7 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Activity } from "@/data/activities";
 import { CheckCircle, Clock, Truck, XCircle, Users, Info } from "lucide-react";
+import { Link } from "react-router-dom"; // Import Link for navigation
 
 interface ActivityFeedProps {
   activities: Activity[];
@@ -33,6 +34,43 @@ const getActivityIcon = (activity: Activity) => {
   }
 };
 
+const renderDescriptionWithLink = (activity: Activity) => {
+  if (activity.linkedEntityType === "shipment" && activity.linkedEntityId) {
+    const trackingIdMatch = activity.description.match(/TRK\d+/);
+    if (trackingIdMatch) {
+      const trackingId = trackingIdMatch[0];
+      const parts = activity.description.split(trackingId);
+      return (
+        <>
+          {parts[0]}
+          <Link to={`/shipments/${activity.linkedEntityId}`} className="text-blue-600 hover:underline font-semibold">
+            {trackingId}
+          </Link>
+          {parts[1]}
+        </>
+      );
+    }
+  }
+  // For client activities, we could also add a link if needed
+  // if (activity.linkedEntityType === "client" && activity.linkedEntityId) {
+  //   const clientNameMatch = activity.description.match(/'([^']+)'/); // Example regex to find name in quotes
+  //   if (clientNameMatch) {
+  //     const clientName = clientNameMatch[1];
+  //     const parts = activity.description.split(`'${clientName}'`);
+  //     return (
+  //       <>
+  //         {parts[0]}
+  //         <Link to={`/clients/${activity.linkedEntityId}`} className="text-purple-600 hover:underline font-semibold">
+  //           '{clientName}'
+  //         </Link>
+  //         {parts[1]}
+  //       </>
+  //     );
+  //   }
+  // }
+  return activity.description;
+};
+
 export const ActivityFeed = ({ activities }: ActivityFeedProps) => {
   return (
     <Card>
@@ -46,7 +84,7 @@ export const ActivityFeed = ({ activities }: ActivityFeedProps) => {
               <li key={activity.id} className="flex items-start space-x-3">
                 <div className="mt-1.5">{getActivityIcon(activity)}</div>
                 <div>
-                  <p className="text-sm">{activity.description}</p>
+                  <p className="text-sm">{renderDescriptionWithLink(activity)}</p>
                   <p className="text-xs text-muted-foreground">{activity.time}</p>
                 </div>
               </li>

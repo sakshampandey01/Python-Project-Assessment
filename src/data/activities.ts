@@ -4,6 +4,8 @@ export interface Activity {
   time: string;
   type: "shipment" | "client" | "system"; // Categorize activity types
   status?: "delivered" | "in-transit" | "delayed" | "created" | "updated" | "deleted"; // Specific status for shipment activities
+  linkedEntityId?: string; // ID of the linked entity (e.g., shipment.id, client.id)
+  linkedEntityType?: "shipment" | "client"; // Type of the linked entity
 }
 
 export const mockActivities: Activity[] = [
@@ -13,6 +15,8 @@ export const mockActivities: Activity[] = [
     time: "2 hours ago",
     type: "shipment",
     status: "delivered",
+    linkedEntityId: "sh1",
+    linkedEntityType: "shipment",
   },
   {
     id: "act2",
@@ -20,6 +24,8 @@ export const mockActivities: Activity[] = [
     time: "5 hours ago",
     type: "shipment",
     status: "in-transit",
+    linkedEntityId: "sh2",
+    linkedEntityType: "shipment",
   },
   {
     id: "act3",
@@ -27,6 +33,8 @@ export const mockActivities: Activity[] = [
     time: "Yesterday",
     type: "shipment",
     status: "created",
+    linkedEntityId: "sh4",
+    linkedEntityType: "shipment",
   },
   {
     id: "act4",
@@ -34,6 +42,8 @@ export const mockActivities: Activity[] = [
     time: "2 days ago",
     type: "shipment",
     status: "delayed",
+    linkedEntityId: "sh3",
+    linkedEntityType: "shipment",
   },
   {
     id: "act5",
@@ -41,6 +51,8 @@ export const mockActivities: Activity[] = [
     time: "3 days ago",
     type: "client",
     status: "updated",
+    linkedEntityId: "cl1", // Assuming 'cl1' is the ID for 'Global Logistics Inc.'
+    linkedEntityType: "client",
   },
   {
     id: "act6",
