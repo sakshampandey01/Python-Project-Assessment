@@ -32,6 +32,7 @@ export const Sidebar = () => {
   const navLinks = (
     <>
       <NavLink to="/dashboard" icon={<LayoutDashboard className="h-4 w-4" />} label="Dashboard" />
+      <NavLink to="/dashboard#recent-shipments" icon={<Package className="h-4 w-4" />} label="Recent Shipments" />
       <NavLink to="/clients" icon={<Users className="h-4 w-4" />} label="Clients" />
       <NavLink to="/settings" icon={<Settings className="h-4 w-4" />} label="Settings" />
     </>
