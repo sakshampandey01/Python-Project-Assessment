@@ -192,7 +192,7 @@ const Dashboard = () => {
       </Card>
 
       {/* Your Recent Shipments Section */}
-      <div id="recent-shipments" className="flex items-center justify-between mt-8">
+      <div className="flex items-center justify-between mt-8"> {/* Removed id="recent-shipments" */}
         <h3 className="text-2xl font-bold">Your Recent Shipments</h3>
       </div>
 
