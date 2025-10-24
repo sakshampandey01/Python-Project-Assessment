@@ -191,10 +191,9 @@ const Dashboard = () => {
         </CardContent>
       </Card>
 
-
-      <div className="flex items-center justify-between mt-8">
+      {/* Your Recent Shipments Section */}
+      <div id="recent-shipments" className="flex items-center justify-between mt-8">
         <h3 className="text-2xl font-bold">Your Recent Shipments</h3>
-        {/* The Add New Shipment button was moved to the top */}
       </div>
 
       {/* Search and Filter for Recent Shipments */}
