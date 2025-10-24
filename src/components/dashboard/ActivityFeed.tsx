@@ -4,6 +4,8 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Activity } from "@/data/activities";
 import { CheckCircle, Clock, Truck, XCircle, Users, Info } from "lucide-react";
+import { Link } from "react-router-dom"; // Import Link
+import { mockShipments } from "@/data/shipments"; // Import mockShipments to find IDs
 
 interface ActivityFeedProps {
   activities: Activity[];
@@ -33,6 +35,29 @@ const getActivityIcon = (activity: Activity) => {
   }
 };
 
+const renderActivityDescription = (activity: Activity) => {
+  if (activity.type === "shipment") {
+    const trackingIdMatch = activity.description.match(/TRK\d+/);
+    if (trackingIdMatch) {
+      const trackingId = trackingIdMatch[0];
+      const shipment = mockShipments.find(s => s.trackingId === trackingId);
+      if (shipment) {
+        const parts = activity.description.split(trackingId);
+        return (
+          <>
+            {parts[0]}
+            <Link to={`/shipments/${shipment.id}`} className="text-blue-600 hover:underline">
+              {trackingId}
+            </Link>
+            {parts[1]}
+          </>
+        );
+      }
+    }
+  }
+  return activity.description;
+};
+
 export const ActivityFeed = ({ activities }: ActivityFeedProps) => {
   return (
     <Card>
@@ -46,7 +71,7 @@ export const ActivityFeed = ({ activities }: ActivityFeedProps) => {
               <li key={activity.id} className="flex items-start space-x-3">
                 <div className="mt-1.5">{getActivityIcon(activity)}</div>
                 <div>
-                  <p className="text-sm">{activity.description}</p>
+                  <p className="text-sm">{renderActivityDescription(activity)}</p>
                   <p className="text-xs text-muted-foreground">{activity.time}</p>
                 </div>
               </li>
